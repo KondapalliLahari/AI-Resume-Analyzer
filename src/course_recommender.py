@@ -1,9 +1,22 @@
 from groq import Groq
 import streamlit as st
+from dotenv import load_dotenv
+import os
 
-client = Groq(
-    api_key=st.secrets["GROQ_API_KEY"]
-)
+load_dotenv()
+
+try:
+    api_key = st.secrets.get("GROQ_API_KEY")
+except Exception:
+    api_key = None
+
+if not api_key:
+    api_key = os.getenv("GROQ_API_KEY")
+
+if not api_key:
+    raise ValueError("GROQ_API_KEY is missing. Check your .env or secrets.toml file.")
+
+client = Groq(api_key=api_key)
 
 def recommend_courses(
     resume_text,
@@ -35,7 +48,7 @@ def recommend_courses(
     """
 
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-120b",
         messages=[
             {
                 "role": "system",
